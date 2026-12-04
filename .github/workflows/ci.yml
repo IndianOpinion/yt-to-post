@@ -24,7 +24,7 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --no-progress
       - name: Lint
-        run: find src tests examples -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+        run: find src tests examples autoload.php uninstall.php yt-to-post.php -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
       - run: vendor/bin/phpcs
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
       - run: vendor/bin/phpunit
