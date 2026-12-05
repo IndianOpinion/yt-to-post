@@ -24,13 +24,28 @@ Measured in the test suite (mock model, four seconds a call): a 60-minute captio
 
 WordPress 6.4 or later, PHP 8.1 or later, with `json`, `mbstring`, `dom`/`libxml` and `sodium` (or WordPress's polyfill). `intl` and `zlib` are used when present.
 
-With Composer (in a Composer-managed site):
+**With Composer** (in a Composer-managed site). Neither this package nor `llm-json-php` is on Packagist yet (the listing is pending), so tell Composer where both live first. The package type is `wordpress-plugin`, and Composer puts such a package in `vendor/`, where WordPress never loads it, unless the project uses [`composer/installers`](https://github.com/composer/installers). This package does not pull that in, so the project has to. Run these where your site's `composer.json` is (run `composer init` first if there is none):
 
 ```sh
-composer config repositories.llm-json-php vcs https://github.com/IndianOpinion/llm-json-php
-composer config repositories.yt-to-post vcs https://github.com/IndianOpinion/yt-to-post
+composer config repositories.llm-json-php '{"type": "vcs", "url": "https://github.com/IndianOpinion/llm-json-php", "no-api": true}'
+composer config repositories.yt-to-post '{"type": "vcs", "url": "https://github.com/IndianOpinion/yt-to-post", "no-api": true}'
+composer config allow-plugins.composer/installers true
+composer require composer/installers
 composer require indianopinion/yt-to-post
 ```
+
+- `llm-json-php` needs its own entry because Composer reads `repositories` only from the project's `composer.json`, never from a dependency's.
+- `allow-plugins`: `composer/installers` is a Composer plugin, and Composer 2.2 and later refuse to run a plugin that `allow-plugins` does not list. Without that line, `composer require composer/installers` stops with "blocked by your allow-plugins config" when it cannot ask (CI, scripts, `--no-interaction`).
+- Where the plugin lands: `composer/installers` puts it in `wp-content/plugins/yt-to-post/` relative to `composer.json`. That is your site's plugins folder only when `composer.json` sits in the WordPress root (next to `wp-config.php`). If it sits elsewhere, say where the plugins folder is **before** requiring the plugin, with the path relative to `composer.json`, for example for WordPress in `web/`:
+
+  ```sh
+  composer config --json extra.installer-paths '{"web/wp-content/plugins/{$name}/": ["type:wordpress-plugin"]}'
+  ```
+
+  Bedrock and similar projects already set `installer-paths` and allow the plugin, so there only the two `repositories` lines and the last command are needed.
+- `"no-api": true` makes Composer read the repositories with git over HTTPS instead of the GitHub API. A plain `vcs` entry reads every branch and tag through the API, which allows anonymous callers 60 requests an hour, so it often fails without a GitHub token on shared machines and CI runners. With `no-api`, no token is needed, but the machine running Composer needs `git`.
+
+`llm-json-php` is a plain Composer library, so it lands in the project's `vendor/` folder, not inside the plugin folder. `autoload.php` loads a `vendor/autoload.php` only from the plugin's own folder, which this install does not create, so the plugin finds the library only on a site that loads the project's `vendor/autoload.php` before plugins load. Bedrock does. On a plain WordPress site, add it to `wp-config.php` above the line that loads `wp-settings.php`, with the path to your `vendor/` folder, for example `require_once __DIR__ . '/vendor/autoload.php';` when `composer.json` is in the WordPress root, or `require_once __DIR__ . '/../vendor/autoload.php';` for WordPress in `web/`. Otherwise the plugin still loads, but unless a `yt_to_post_model_caller` filter supplies a caller, every job stops with "No model is configured", even with a model and key saved in the settings. Then activate the plugin. When the Packagist listing is live, the `repositories` entries can go.
 
 Without a Composer-managed site: put the plugin in `wp-content/plugins/yt-to-post/`, run `composer install --no-dev` inside that folder, and activate it. `autoload.php` loads `vendor/` when it is there. `llm-json-php` is a Composer `vcs` dependency and is never bundled with this plugin. If you cannot run Composer, the plugin still loads: plug in your own model caller with the `yt_to_post_model_caller` filter (see `examples/custom-model-caller.php`), or load `llm-json-php` yourself before this plugin.
 
