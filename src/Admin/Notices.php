@@ -8,6 +8,7 @@ use IndianOpinion\YtToPost\Capabilities;
 use IndianOpinion\YtToPost\Jobs\Pipeline;
 use IndianOpinion\YtToPost\Jobs\Runner;
 use IndianOpinion\YtToPost\Limits\KillSwitch;
+use IndianOpinion\YtToPost\Model\LlmJsonCaller;
 use IndianOpinion\YtToPost\Services;
 use IndianOpinion\YtToPost\Support\Options;
 use IndianOpinion\YtToPost\YouTube\Connection;
@@ -29,6 +30,9 @@ final class Notices
         }
         $now = $this->s->clock->now();
         $out = [];
+        if (!LlmJsonCaller::available() && $this->s->caller() === null) {
+            $out[] = 'yt-to-post: ' . LlmJsonCaller::MISSING_LIBRARY . ' Jobs fail at their first model call until then.';
+        }
         if (Connection::state() === Connection::NEEDS_RECONNECT) {
             $out[] = 'yt-to-post: the YouTube account needs reconnecting. Jobs that need YouTube wait until then.';
         }
