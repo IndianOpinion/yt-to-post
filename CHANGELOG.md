@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- When llm-json-php is not loaded (for example a Composer install where the site does not load the library) and no caller is supplied by filter, jobs now fail with a message that names the missing library instead of "No model is configured", and an admin notice says the same.
+
 ## [0.1.0] - 2026-11-19
 
 ### Added

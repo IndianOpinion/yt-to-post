@@ -28,6 +28,8 @@ use IndianOpinion\YtToPost\Exception\ModelOutputException;
  */
 final class LlmJsonCaller implements ModelCaller
 {
+    public const MISSING_LIBRARY = 'The llm-json-php library is not loaded, so no model call can be made. Use the release zip, which bundles it, or make sure the site loads the Composer autoloader that installed indianopinion/llm-json-php.';
+
     /**
      * @param list<array{kind:string,model:string,base_url:string,token_cap:int,temperature:float}> $routes
      */

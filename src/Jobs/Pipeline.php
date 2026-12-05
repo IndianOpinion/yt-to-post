@@ -32,6 +32,7 @@ use IndianOpinion\YtToPost\Exception\YouTubeApiException;
 use IndianOpinion\YtToPost\Integrations\SpendMeter;
 use IndianOpinion\YtToPost\Language;
 use IndianOpinion\YtToPost\Limits\KillSwitch;
+use IndianOpinion\YtToPost\Model\LlmJsonCaller;
 use IndianOpinion\YtToPost\Model\ModelRequest;
 use IndianOpinion\YtToPost\Model\ModelResponse;
 use IndianOpinion\YtToPost\Services;
@@ -576,6 +577,9 @@ final class Pipeline
         }
         $caller = $this->s->caller();
         if ($caller === null) {
+            if (!LlmJsonCaller::available()) {
+                throw new ConfigurationException(LlmJsonCaller::MISSING_LIBRARY);
+            }
             throw new ConfigurationException('No model is configured. Set a model and key in the settings.');
         }
         $caps = $this->s->caps();
