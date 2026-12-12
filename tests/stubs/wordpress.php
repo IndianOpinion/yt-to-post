@@ -37,6 +37,14 @@ final class WpStub
     public static array $sideloads = [];
     /** @var array<int,int> */
     public static array $thumbnails = [];
+    public static bool $multisite = false;
+    public static int $blogId = 1;
+    /** @var list<int> */
+    public static array $sites = [1];
+    /** @var array<int,array<string,list<int>>> Cron of the sites not switched to. */
+    public static array $siteCron = [];
+    /** @var list<int> */
+    public static array $blogStack = [];
 
     public static function reset(): void
     {
@@ -55,6 +63,19 @@ final class WpStub
         self::$routes = [];
         self::$sideloads = [];
         self::$thumbnails = [];
+        self::$multisite = false;
+        self::$blogId = 1;
+        self::$sites = [1];
+        self::$siteCron = [];
+        self::$blogStack = [];
+    }
+
+    /** Each site keeps its own cron, as in WordPress. */
+    public static function useBlog(int $id): void
+    {
+        self::$siteCron[self::$blogId] = self::$cron;
+        self::$cron = self::$siteCron[$id] ?? [];
+        self::$blogId = $id;
     }
 
     public static function time(): int
@@ -588,7 +609,38 @@ function is_admin(): bool
 
 function is_multisite(): bool
 {
-    return false;
+    return WpStub::$multisite;
+}
+
+function get_current_blog_id(): int
+{
+    return WpStub::$blogId;
+}
+
+/**
+ * @param array<string,mixed> $args
+ * @return list<int>
+ */
+function get_sites(array $args = []): array
+{
+    return WpStub::$sites;
+}
+
+function switch_to_blog(int $id): bool
+{
+    WpStub::$blogStack[] = WpStub::$blogId;
+    WpStub::useBlog($id);
+    return true;
+}
+
+function restore_current_blog(): bool
+{
+    $prev = array_pop(WpStub::$blogStack);
+    if ($prev === null) {
+        return false;
+    }
+    WpStub::useBlog($prev);
+    return true;
 }
 
 function wp_salt(string $scheme = 'auth'): string

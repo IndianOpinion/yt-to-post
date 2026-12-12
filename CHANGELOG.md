@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Multisite: network deactivation now clears the `yt_to_post_run` and `yt_to_post_housekeeping` events on every site of the network. Before, only the main site was cleared, and the other sites kept a daily event with no plugin to handle it.
 - When llm-json-php is not loaded (for example a Composer install where the site does not load the library) and no caller is supplied by filter, jobs now fail with a message that names the missing library instead of "No model is configured", and an admin notice says the same.
 - README: the Composer install now works while the Packagist listing is pending. It adds this repository and `llm-json-php` as `vcs` sources with `"no-api": true`, so no GitHub token is needed, gives the steps that put the plugin in the site's plugins folder rather than `vendor/` (allowing and requiring `composer/installers`, and `installer-paths` when `composer.json` is not in the WordPress root), and says that the site must load the project's `vendor/autoload.php` for the plugin to find `llm-json-php`.
 
