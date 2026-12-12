@@ -27,12 +27,43 @@ final class RestController
     public function register(): void
     {
         $perm = [$this, 'permission'];
-        register_rest_route(self::NS, '/jobs', ['methods' => 'POST', 'callback' => [$this, 'create'], 'permission_callback' => $perm]);
+        register_rest_route(self::NS, '/jobs', ['methods' => 'POST', 'callback' => [$this, 'create'], 'permission_callback' => $perm, 'args' => self::createArgs()]);
         register_rest_route(self::NS, '/jobs/(?P<id>\d+)', ['methods' => 'GET', 'callback' => [$this, 'get'], 'permission_callback' => $perm]);
-        register_rest_route(self::NS, '/jobs/(?P<id>\d+)/transcript', ['methods' => 'POST', 'callback' => [$this, 'transcript'], 'permission_callback' => $perm]);
+        register_rest_route(self::NS, '/jobs/(?P<id>\d+)/transcript', ['methods' => 'POST', 'callback' => [$this, 'transcript'], 'permission_callback' => $perm, 'args' => [
+            'transcript' => ['type' => 'string', 'required' => true],
+            'transcript_language' => ['type' => 'string'],
+            'chapters' => ['type' => 'string'],
+        ]]);
         register_rest_route(self::NS, '/jobs/(?P<id>\d+)/retry', ['methods' => 'POST', 'callback' => [$this, 'retry'], 'permission_callback' => $perm]);
         register_rest_route(self::NS, '/jobs/(?P<id>\d+)/cancel', ['methods' => 'POST', 'callback' => [$this, 'cancel'], 'permission_callback' => $perm]);
-        register_rest_route(self::NS, '/estimate', ['methods' => 'POST', 'callback' => [$this, 'estimate'], 'permission_callback' => $perm]);
+        register_rest_route(self::NS, '/estimate', ['methods' => 'POST', 'callback' => [$this, 'estimate'], 'permission_callback' => $perm, 'args' => [
+            'video' => ['type' => 'string', 'required' => true],
+        ]]);
+    }
+
+    /**
+     * The schema for POST /jobs. WordPress validates and converts each
+     * value before the callback runs, so the string "false" arrives as
+     * false and an array where a number belongs is a 400.
+     *
+     * @return array<string,array<string,mixed>>
+     */
+    public static function createArgs(): array
+    {
+        return [
+            'video' => ['type' => 'string', 'required' => true],
+            'transcript' => ['type' => 'string'],
+            'transcript_language' => ['type' => 'string'],
+            'article_language' => ['type' => 'string'],
+            'status' => ['type' => 'string'],
+            'user_id' => ['type' => 'integer', 'minimum' => 1],
+            'category' => ['type' => 'integer', 'minimum' => 0],
+            'chapters' => ['type' => 'string'],
+            'force' => ['type' => 'boolean', 'default' => false],
+            'allow_unlisted' => ['type' => 'boolean', 'default' => false],
+            'override_limits' => ['type' => 'boolean', 'default' => false],
+            'rights_confirmed' => ['type' => 'boolean', 'default' => false],
+        ];
     }
 
     public function permission(\WP_REST_Request $request): bool|\WP_Error
