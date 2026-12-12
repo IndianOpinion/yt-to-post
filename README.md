@@ -89,7 +89,7 @@ Every setting is on **Settings > YouTube to draft**, validated on save. Constant
 | `llm_api_key` | none | `YT_TO_POST_LLM_API_KEY`. |
 | `model_token_cap`, `model_temperature` | 4096, 0.3 | |
 | `default_status` | `draft` | `draft` or `pending` only. |
-| `default_author` | none | Needed for WP-CLI jobs without `--user`. |
+| `default_author` | none | Needed for WP-CLI jobs without `--author` (or WP-CLI's global `--user`). |
 | `default_category`, `default_tags` | none | |
 | `article_language` | `site` | `source`, `site` or a BCP-47 tag. |
 | `site_country` | from the locale | For region warnings. |
