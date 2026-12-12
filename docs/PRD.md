@@ -420,7 +420,7 @@ Cases are numbered and stable. Section 12 maps each case to a test.
     logged. The credit cannot be turned off.
 67. The post is created with `wp_insert_post`: status `draft` by default or
     `pending` when configured or asked for; author the requesting user (the
-    configured default author for CLI jobs without `--user`); category and
+    configured default author for CLI jobs without `--author` or the global `--user`); category and
     tags from settings; suggested topics added as tags only when
     `topics_as_tags` is on (default off; otherwise they go in the notes).
     The slug is left to WordPress. The filter `yt_to_post_post_args` may
@@ -634,7 +634,7 @@ capability and a REST nonce:
 
 | command | effect |
 |---|---|
-| `wp yt-to-post create <video> [--transcript=<file>] [--chapters=<file>] [--lang=<tag>] [--article-lang=<source\|site\|tag>] [--status=draft\|pending] [--user=<id>] [--category=<id>] [--force] [--allow-unlisted] [--override-limits] [--wait]` | create a job; with `--wait` run it and print the post id |
+| `wp yt-to-post create <video> [--transcript=<file>] [--chapters=<file>] [--lang=<tag>] [--article-lang=<source\|site\|tag>] [--status=draft\|pending] [--author=<id>] [--category=<id>] [--force] [--allow-unlisted] [--override-limits] [--wait]` | create a job; with `--wait` run it and print the post id |
 | `wp yt-to-post run [--time=<s>] [--max=<n>]` | run jobs |
 | `wp yt-to-post list [--state=<s>] [--limit=50] [--format=table\|json]` | jobs |
 | `wp yt-to-post show <id>` | one job with its log lines |
@@ -727,7 +727,7 @@ purpose label `yt-to-post.map`, `yt-to-post.reduce` or `yt-to-post.single`.
 |---|---|---|
 | `enabled` | true once a model is configured | kill switch; constant wins |
 | `default_status` | `draft` | `draft` or `pending` only |
-| `default_author` | none | required for CLI jobs without `--user` |
+| `default_author` | none | required for CLI jobs without `--author` or the global `--user` |
 | `default_category` | none | |
 | `article_language` | `site` | `source`, `site`, or a BCP-47 tag |
 | `youtube_translate` | false | case 32 |

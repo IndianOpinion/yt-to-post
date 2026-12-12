@@ -33,6 +33,23 @@ final class Command
     }
 
     /**
+     * The author for a new job: --author, else the user WP-CLI's global
+     * --user switched to, else the configured default author. The command
+     * must not declare its own --user: WP-CLI takes that name for itself and
+     * the subcommand never sees the value.
+     *
+     * @param array<string,mixed> $assoc
+     */
+    private static function author(array $assoc): int
+    {
+        if (isset($assoc['author'])) {
+            return (int) $assoc['author'];
+        }
+        $current = get_current_user_id();
+        return $current > 0 ? $current : Settings::int('default_author');
+    }
+
+    /**
      * Creates a job for one video (or each video of a playlist, when enabled).
      *
      * ## OPTIONS
@@ -55,8 +72,9 @@ final class Command
      * [--status=<status>]
      * : draft or pending.
      *
-     * [--user=<id>]
-     * : Author. Defaults to the configured default author.
+     * [--author=<id>]
+     * : Author user id. Defaults to the user given with WP-CLI's global
+     * --user, then to the configured default author.
      *
      * [--category=<id>]
      * : Category id.
@@ -81,9 +99,9 @@ final class Command
      */
     public function create(array $args, array $assoc): void
     {
-        $user = isset($assoc['user']) ? (int) $assoc['user'] : Settings::int('default_author');
+        $user = self::author($assoc);
         if ($user <= 0) {
-            WP_CLI::error('Pass --user or set a default author in the settings.');
+            WP_CLI::error('Pass --author (or the global --user) or set a default author in the settings.');
         }
         try {
             $jobArgs = [
