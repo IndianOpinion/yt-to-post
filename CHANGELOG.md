@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- REST: the `yt-to-post/v1` routes now declare an argument schema, so WordPress turns the JSON string `"false"` into `false` and refuses an array where an id belongs. Before, `(bool) "false"` stored `rights_confirmed`, `override_limits`, `allow_unlisted` and `force` as true and recorded the caller as having confirmed rights. `JobService::create()` also reads those flags strictly and refuses a `user_id` or `category` that is not a whole number, for callers that do not go through REST.
 - When llm-json-php is not loaded (for example a Composer install where the site does not load the library) and no caller is supplied by filter, jobs now fail with a message that names the missing library instead of "No model is configured", and an admin notice says the same.
 - README: the Composer install now works while the Packagist listing is pending. It adds this repository and `llm-json-php` as `vcs` sources with `"no-api": true`, so no GitHub token is needed, gives the steps that put the plugin in the site's plugins folder rather than `vendor/` (allowing and requiring `composer/installers`, and `installer-paths` when `composer.json` is not in the WordPress root), and says that the site must load the project's `vendor/autoload.php` for the plugin to find `llm-json-php`.
 

@@ -68,7 +68,7 @@ final class JobService
         if ($this->s->caps()->limits()['videos'] === 0) {
             throw new CapReachedException('The daily video cap is 0: no new work.');
         }
-        $userId = isset($args['user_id']) ? (int) $args['user_id'] : $callerId;
+        $userId = isset($args['user_id']) ? self::id($args['user_id'], 'user_id') : $callerId;
         if ($userId !== $callerId && !$callerCanManage) {
             throw new YtToPostException('Creating a job for another user needs the settings capability.');
         }
@@ -86,7 +86,8 @@ final class JobService
             }
         }
         $id = $ref->videoId;
-        $force = (bool) ($args['force'] ?? false);
+        $force = self::flag($args['force'] ?? false);
+        $category = self::id($args['category'] ?? 0, 'category');
         $latest = $this->s->jobs->latestForVideo($id);
         if ($latest !== null && !JobState::isTerminal($latest->state)) {
             return new CreateOutcome($latest, true, 'A job for this video is already running or waiting.');
@@ -106,13 +107,13 @@ final class JobService
             'article_language' => is_string($args['article_language'] ?? null) && $args['article_language'] !== ''
                 ? $args['article_language'] : Settings::string('article_language'),
             'status' => DraftWriter::status(is_string($args['status'] ?? null) ? $args['status'] : Settings::string('default_status')),
-            'category' => (int) ($args['category'] ?? 0),
+            'category' => $category,
             'chapters' => is_string($args['chapters'] ?? null) ? $args['chapters'] : '',
             'force' => $force,
-            'allow_unlisted' => (bool) ($args['allow_unlisted'] ?? false),
-            'override_limits' => (bool) ($args['override_limits'] ?? false),
-            'rights_confirmed' => (bool) ($args['rights_confirmed'] ?? false),
-            'rights_user' => (bool) ($args['rights_confirmed'] ?? false) ? $callerId : 0,
+            'allow_unlisted' => self::flag($args['allow_unlisted'] ?? false),
+            'override_limits' => self::flag($args['override_limits'] ?? false),
+            'rights_confirmed' => self::flag($args['rights_confirmed'] ?? false),
+            'rights_user' => self::flag($args['rights_confirmed'] ?? false) ? $callerId : 0,
             'start_seconds' => $ref->startSeconds,
             'force_seq' => $seq,
         ];
@@ -367,6 +368,38 @@ final class JobService
             'suppress_filters' => true,
         ]);
         return is_array($ids) && isset($ids[0]) ? (int) $ids[0] : 0;
+    }
+
+    /**
+     * A yes/no job flag. Only true, 1, "1", "true", "yes" and "on" mean yes,
+     * so a client that sends the string "false" gets false, not the
+     * opposite of what it sent.
+     */
+    public static function flag(mixed $value): bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+        if (!is_scalar($value)) {
+            return false;
+        }
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === true;
+    }
+
+    /**
+     * A non-negative id given as an integer or a string of digits.
+     *
+     * @throws YtToPostException when the value is anything else
+     */
+    private static function id(mixed $value, string $name): int
+    {
+        if (is_int($value) && $value >= 0) {
+            return $value;
+        }
+        if (is_string($value) && preg_match('/^\s*\d{1,19}\s*$/', $value) === 1) {
+            return (int) $value;
+        }
+        throw new YtToPostException(sprintf('%s must be a whole number.', $name));
     }
 
     public static function parse(string $video): ?VideoRef
