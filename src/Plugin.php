@@ -126,11 +126,16 @@ final class Plugin
 
     public static function adminInit(): void
     {
-        if (SchemaInstaller::needsUpgrade()) {
-            global $wpdb;
-            SchemaInstaller::install($wpdb);
+        // admin_init also fires for logged-out admin-ajax.php and for every
+        // role's profile page: only a settings user repairs the schema or
+        // the housekeeping event.
+        if (Capabilities::canManage()) {
+            if (SchemaInstaller::needsUpgrade()) {
+                global $wpdb;
+                SchemaInstaller::install($wpdb);
+            }
+            Scheduler::ensureHousekeeping();
         }
-        Scheduler::ensureHousekeeping();
         if (function_exists('wp_add_privacy_policy_content')) {
             wp_add_privacy_policy_content('yt-to-post', wp_kses_post(
                 '<p>' . __('When an editor turns a YouTube video into a draft, this site sends requests to YouTube (Google) for the video\'s details and captions, and sends the transcript, which can contain personal data about the people speaking, to the language model provider configured by the site administrator. Job data, including the transcript, is kept for the retention period set by the administrator.', 'yt-to-post') . '</p>'
