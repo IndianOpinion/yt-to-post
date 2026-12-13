@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Personal data exporter and eraser for the jobs a user created (Tools > Export Personal Data and Erase Personal Data). The export lists each job with its video, state, draft, date and transcript. Erasure deletes the user's finished, failed and cancelled jobs, and reports any job that is still queued, running or held, which is kept until it ends. Drafts are posts and are left to WordPress.
+
 ### Fixed
 
 - When llm-json-php is not loaded (for example a Composer install where the site does not load the library) and no caller is supplied by filter, jobs now fail with a message that names the missing library instead of "No model is configured", and an admin notice says the same.

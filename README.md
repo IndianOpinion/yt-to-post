@@ -150,7 +150,7 @@ Read Google's [YouTube API Services Terms of Service](https://developers.google.
 
 The OAuth scope `youtube.force-ssl` is what caption download requires, and it can manage the account. The plugin only calls `videos.list`, `channels.list`, `captions.list`, `captions.download` and, with playlists on, `playlistItems.list`. Connect a channel account used for this purpose. A Google project left in "testing" status loses its refresh token after seven days; the plugin then asks you to reconnect.
 
-Transcripts can hold personal data about the people speaking. They go to your configured model provider and nowhere else. The plugin adds a paragraph to the privacy policy guide.
+Transcripts can hold personal data about the people speaking. They go to your configured model provider and nowhere else. The plugin adds a paragraph to the privacy policy guide, and registers a personal data exporter and eraser for the jobs each user created (finished jobs are erased; a job still running is kept and reported until it ends).
 
 ## Limitations
 

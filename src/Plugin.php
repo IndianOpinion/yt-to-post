@@ -77,6 +77,7 @@ final class Plugin
             }
         });
         GenQueue::register([self::class, 'genQueueRun']);
+        Privacy::register();
 
         if (is_admin()) {
             add_action('admin_menu', [self::class, 'menus']);
