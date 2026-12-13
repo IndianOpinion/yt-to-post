@@ -646,6 +646,7 @@ class wpdb
 {
     public string $prefix = 'wp_';
     public string $options = 'wp_options';
+    public string $sitemeta = 'wp_sitemeta';
     public string $last_error = '';
     public int $insert_id = 0;
     /** @var list<string> */
@@ -705,4 +706,15 @@ function dbDelta(string $sql): array
 function wp_dropdown_categories(array $args = []): string
 {
     return '<select name="' . esc_attr((string) ($args['name'] ?? 'cat')) . '"><option value="0">Default</option></select>';
+}
+
+/**
+ * Present so the model library's WordPress transport can be built; no test
+ * makes a network call through it.
+ *
+ * @param array<string,mixed> $args
+ */
+function wp_remote_post(string $url, array $args = []): WP_Error
+{
+    return new WP_Error('http_request_failed', 'No network in tests.');
 }

@@ -10,6 +10,7 @@ use IndianOpinion\LlmJson\Exception\ConfigurationException as LlmConfigurationEx
 use IndianOpinion\LlmJson\Exception\CreditExhaustedException;
 use IndianOpinion\LlmJson\Exception\LlmJsonException;
 use IndianOpinion\LlmJson\Exception\SchemaViolationException;
+use IndianOpinion\LlmJson\Options;
 use IndianOpinion\LlmJson\Provider;
 use IndianOpinion\LlmJson\Request;
 use IndianOpinion\LlmJson\Route;
@@ -28,6 +29,14 @@ use IndianOpinion\YtToPost\Exception\ModelOutputException;
  */
 final class LlmJsonCaller implements ModelCaller
 {
+    /**
+     * The library's store key prefix for this plugin's cooldowns, failure
+     * counts, credit holds and day counters. The library default is shared
+     * by every plugin that keeps it, so one plugin's bad output would put
+     * the route on cooldown for the others.
+     */
+    public const STORE_PREFIX = 'yt_to_post_llm';
+
     public const MISSING_LIBRARY = 'The llm-json-php library is not loaded, so no model call can be made. Use the release zip, which bundles it, or make sure the site loads the Composer autoloader that installed indianopinion/llm-json-php.';
 
     /**
@@ -110,6 +119,7 @@ final class LlmJsonCaller implements ModelCaller
                 ->withTemperature($r['temperature']);
         }
         return Client::create(Chain::of(...$routes), new WordPressTransport())
+            ->withOptions(Options::defaults()->withStoreKeyPrefix(self::STORE_PREFIX))
             ->withStore(new WordPressTransientStore());
     }
 }
