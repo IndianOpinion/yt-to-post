@@ -77,6 +77,7 @@ final class Plugin
             }
         });
         GenQueue::register([self::class, 'genQueueRun']);
+        add_action('deleted_user', [Settings::class, 'onUserDeleted'], 10, 2);
 
         if (is_admin()) {
             add_action('admin_menu', [self::class, 'menus']);

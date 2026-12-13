@@ -192,6 +192,18 @@ final class Settings
             }
             $values[$k] = $n;
         }
+        // Ids must name a real user and category; a refused id keeps the
+        // stored one if that still exists, else falls back to none.
+        if (!self::userExists((int) $values['default_author'])) {
+            $errors[] = sprintf('default_author: there is no user with id %d.', (int) $values['default_author']);
+            $prev = (int) ($old['default_author'] ?? 0);
+            $values['default_author'] = self::userExists($prev) ? $prev : 0;
+        }
+        if (!self::categoryExists((int) $values['default_category'])) {
+            $errors[] = sprintf('default_category: there is no category with id %d.', (int) $values['default_category']);
+            $prev = (int) ($old['default_category'] ?? 0);
+            $values['default_category'] = self::categoryExists($prev) ? $prev : 0;
+        }
         if (array_key_exists('model_temperature', $input) && $input['model_temperature'] !== '') {
             $t = $input['model_temperature'];
             if (!is_numeric($t) || (float) $t < 0 || (float) $t > 2) {
@@ -256,6 +268,37 @@ final class Settings
             $values['single_pass_tokens'] = $old['single_pass_tokens'] ?? self::DEFAULTS['single_pass_tokens'];
         }
         return [$values, $errors];
+    }
+
+    /** True for 0 (no default) and for the id of an existing user. */
+    public static function userExists(int $id): bool
+    {
+        return $id <= 0 || !function_exists('get_userdata') || get_userdata($id) !== false;
+    }
+
+    /** True for 0 (no default) and for the id of an existing category. */
+    public static function categoryExists(int $id): bool
+    {
+        if ($id <= 0 || !function_exists('term_exists')) {
+            return true;
+        }
+        $term = term_exists($id, 'category');
+        return $term !== null && $term !== 0 && $term !== '';
+    }
+
+    /**
+     * deleted_user: a deleted default author is replaced by the user the
+     * content went to, or cleared, so later jobs are not queued for a user
+     * who no longer exists.
+     */
+    public static function onUserDeleted(mixed $id, mixed $reassign = null): void
+    {
+        $all = get_option(self::OPTION, []);
+        if (!is_array($all) || (int) ($all['default_author'] ?? 0) !== (int) $id || (int) $id <= 0) {
+            return;
+        }
+        $all['default_author'] = is_numeric($reassign) && (int) $reassign > 0 ? (int) $reassign : 0;
+        update_option(self::OPTION, $all);
     }
 
     /**

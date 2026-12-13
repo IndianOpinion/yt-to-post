@@ -45,7 +45,7 @@ final class DraftWriter
         }
         $status = self::status((string) $job->arg('status', Settings::string('default_status')));
         $author = (int) $job->userId;
-        if ($author <= 0) {
+        if ($author <= 0 || !Settings::userExists($author)) {
             $author = Settings::int('default_author');
         }
         $category = (int) $job->arg('category', 0);

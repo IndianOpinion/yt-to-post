@@ -37,6 +37,10 @@ final class WpStub
     public static array $sideloads = [];
     /** @var array<int,int> */
     public static array $thumbnails = [];
+    /** @var list<int> User ids that do not exist. */
+    public static array $missingUsers = [];
+    /** @var list<int> */
+    public static array $categories = [1, 5];
 
     public static function reset(): void
     {
@@ -55,6 +59,8 @@ final class WpStub
         self::$routes = [];
         self::$sideloads = [];
         self::$thumbnails = [];
+        self::$missingUsers = [];
+        self::$categories = [1, 5];
     }
 
     public static function time(): int
@@ -209,6 +215,16 @@ function remove_all_filters(string $hook): bool
     return true;
 }
 
+function register_activation_hook(string $file, callable $cb): void
+{
+    WpStub::$filters['activate_' . basename($file)][10][] = $cb;
+}
+
+function register_deactivation_hook(string $file, callable $cb): void
+{
+    WpStub::$filters['deactivate_' . basename($file)][10][] = $cb;
+}
+
 function apply_filters(string $hook, mixed $value, mixed ...$args): mixed
 {
     if (!isset(WpStub::$filters[$hook])) {
@@ -324,7 +340,13 @@ function current_user_can(string $cap, mixed ...$args): bool
 
 function get_userdata(int $id): object|false
 {
-    return $id > 0 ? (object) ['ID' => $id, 'display_name' => 'User ' . $id] : false;
+    return $id > 0 && !in_array($id, WpStub::$missingUsers, true) ? (object) ['ID' => $id, 'display_name' => 'User ' . $id] : false;
+}
+
+/** @return array{term_id:int,term_taxonomy_id:int}|null */
+function term_exists(int|string $term, string $taxonomy = '', ?int $parent = null): ?array
+{
+    return in_array((int) $term, WpStub::$categories, true) ? ['term_id' => (int) $term, 'term_taxonomy_id' => (int) $term] : null;
 }
 
 function wp_create_nonce(string $action = ''): string

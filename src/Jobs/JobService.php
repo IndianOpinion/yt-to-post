@@ -72,6 +72,9 @@ final class JobService
         if ($userId !== $callerId && !$callerCanManage) {
             throw new YtToPostException('Creating a job for another user needs the settings capability.');
         }
+        if ($userId > 0 && !Settings::userExists($userId)) {
+            throw new YtToPostException(sprintf('There is no user with id %d to own the draft.', $userId));
+        }
         $transcript = isset($args['transcript']) && is_string($args['transcript']) && trim($args['transcript']) !== ''
             ? $args['transcript'] : null;
         if ($transcript !== null && strlen($transcript) > Settings::int('max_transcript_bytes')) {
