@@ -209,6 +209,16 @@ function remove_all_filters(string $hook): bool
     return true;
 }
 
+function register_activation_hook(string $file, callable $cb): void
+{
+    WpStub::$filters['activate_' . basename($file)][10][] = $cb;
+}
+
+function register_deactivation_hook(string $file, callable $cb): void
+{
+    WpStub::$filters['deactivate_' . basename($file)][10][] = $cb;
+}
+
 function apply_filters(string $hook, mixed $value, mixed ...$args): mixed
 {
     if (!isset(WpStub::$filters[$hook])) {
@@ -325,6 +335,25 @@ function current_user_can(string $cap, mixed ...$args): bool
 function get_userdata(int $id): object|false
 {
     return $id > 0 ? (object) ['ID' => $id, 'display_name' => 'User ' . $id] : false;
+}
+
+class WP_User
+{
+    public function __construct(public int $ID = 0)
+    {
+    }
+}
+
+/** Test users have the address user<id>@example.test. */
+function get_user_by(string $field, int|string $value): WP_User|false
+{
+    $id = 0;
+    if ($field === 'email' && preg_match('/^user(\d+)@example\.test$/', (string) $value, $m) === 1) {
+        $id = (int) $m[1];
+    } elseif ($field === 'id') {
+        $id = (int) $value;
+    }
+    return $id > 0 && get_userdata($id) !== false ? new WP_User($id) : false;
 }
 
 function wp_create_nonce(string $action = ''): string
