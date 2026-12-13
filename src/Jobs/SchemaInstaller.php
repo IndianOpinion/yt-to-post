@@ -29,6 +29,27 @@ final class SchemaInstaller
         return $wpdb->prefix . self::TABLE;
     }
 
+    /**
+     * wpmu_drop_tables: adds this plugin's table to the list WordPress drops
+     * when a site of a network is deleted. The uninstaller cannot do it
+     * later, because a deleted site is no longer in get_sites().
+     *
+     * @param mixed $tables
+     * @return mixed
+     */
+    public static function dropTables(mixed $tables, mixed $siteId = 0): mixed
+    {
+        global $wpdb;
+        if (!is_array($tables) || !$wpdb instanceof \wpdb || (int) $siteId <= 0) {
+            return $tables;
+        }
+        $table = $wpdb->get_blog_prefix((int) $siteId) . self::TABLE;
+        if (!in_array($table, $tables, true)) {
+            $tables[] = $table;
+        }
+        return $tables;
+    }
+
     public static function sql(string $table, string $collate): string
     {
         return "CREATE TABLE $table (

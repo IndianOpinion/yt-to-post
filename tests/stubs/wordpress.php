@@ -209,6 +209,16 @@ function remove_all_filters(string $hook): bool
     return true;
 }
 
+function register_activation_hook(string $file, callable $cb): void
+{
+    WpStub::$filters['activate_' . basename($file)][10][] = $cb;
+}
+
+function register_deactivation_hook(string $file, callable $cb): void
+{
+    WpStub::$filters['deactivate_' . basename($file)][10][] = $cb;
+}
+
 function apply_filters(string $hook, mixed $value, mixed ...$args): mixed
 {
     if (!isset(WpStub::$filters[$hook])) {
@@ -677,6 +687,11 @@ class wpdb
             $sql = (string) preg_replace('/%[sd]/', is_int($a) ? (string) $a : "'" . addslashes((string) $a) . "'", $sql, 1);
         }
         return $sql;
+    }
+
+    public function get_blog_prefix(?int $blogId = null): string
+    {
+        return $blogId === null || $blogId <= 1 ? 'wp_' : 'wp_' . $blogId . '_';
     }
 
     public function esc_like(string $s): string
