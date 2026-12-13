@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Settings: `default_author` and `default_category` must name an existing user and category; an id that does not exist is refused with a field error and the stored value is kept (or cleared if it no longer exists either). Deleting the default author moves the setting to the user the content was reassigned to, or clears it. A job for a user who does not exist is refused, and a draft whose job owner was deleted mid-run goes to the default author.
 - When llm-json-php is not loaded (for example a Composer install where the site does not load the library) and no caller is supplied by filter, jobs now fail with a message that names the missing library instead of "No model is configured", and an admin notice says the same.
 - README: the Composer install now works while the Packagist listing is pending. It adds this repository and `llm-json-php` as `vcs` sources with `"no-api": true`, so no GitHub token is needed, gives the steps that put the plugin in the site's plugins folder rather than `vendor/` (allowing and requiring `composer/installers`, and `installer-paths` when `composer.json` is not in the WordPress root), and says that the site must load the project's `vendor/autoload.php` for the plugin to find `llm-json-php`.
 
