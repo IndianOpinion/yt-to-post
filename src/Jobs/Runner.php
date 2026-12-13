@@ -43,7 +43,8 @@ final class Runner
         $only = isset($opts['job']) ? (int) $opts['job'] : null;
         $deadline = $seconds === null ? null : $start + $seconds;
         $ttl = (int) max(60, ($seconds ?? 600) + 60);
-        if (!SiteLock::acquire($clock->now(), $ttl)) {
+        $lock = SiteLock::acquire($clock->now(), $ttl);
+        if ($lock === null) {
             return new RunSummary(0, 0, 0, 0, 0.0, 'locked');
         }
         update_option(self::LAST_TICK_OPTION, $clock->now(), false);
@@ -62,7 +63,7 @@ final class Runner
                     break;
                 }
                 $seen[$job->id] = true;
-                if (!SiteLock::video($job->videoId, $job->id)) {
+                if (!SiteLock::video($job->videoId, $job->id, $clock->now())) {
                     continue;
                 }
                 $claimed++;
@@ -73,8 +74,12 @@ final class Runner
                         $outOfTime = true;
                         break;
                     }
-                    SiteLock::refresh($clock->now(), $ttl);
-                    SiteLock::video($job->videoId, $job->id);
+                    if (!SiteLock::refresh($lock, $clock->now(), $ttl)) {
+                        // Another runner took the lock over: stop before writing anything more.
+                        $stop = 'lock-lost';
+                        break 2;
+                    }
+                    SiteLock::video($job->videoId, $job->id, $clock->now());
                     $t0 = $clock->micro();
                     $step = $this->stepOf($job);
                     try {
@@ -95,7 +100,7 @@ final class Runner
                     $held++;
                 }
                 if (JobState::isTerminal($job->state)) {
-                    SiteLock::releaseVideo($job->videoId);
+                    SiteLock::releaseVideo($job->videoId, $job->id);
                 }
                 if ($outOfTime) {
                     $stop = 'time';
@@ -103,7 +108,7 @@ final class Runner
                 }
             }
         } finally {
-            SiteLock::release();
+            SiteLock::release($lock);
         }
         if ($only === null) {
             $this->reschedule();

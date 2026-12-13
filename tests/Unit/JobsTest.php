@@ -59,7 +59,7 @@ final class JobsTest extends TestCase
         $this->assertSame('time', $sum->stopReason);
         $this->assertSame(JobState::CAPTIONS, $this->repo->list()[0]->state, 'did not start a step it could not finish');
 
-        $this->assertTrue(SiteLock::acquire($this->clock->now(), 60));
+        $this->assertNotNull(SiteLock::acquire($this->clock->now(), 60));
         $this->assertSame('locked', $this->runner()->run()->stopReason);
         $this->clock->advance(61);
         $this->assertSame(JobState::DONE, $this->runAll()->state, 'an expired lock is taken over');

@@ -16,7 +16,7 @@ PRD's open questions.
 | `Model` | `ModelCaller` interface, `LlmJsonCaller` (default, llm-json-php), `CallableCaller`. |
 | `Draft` | `BlockBuilder`, `CreditBuilder`, `DraftWriter`. |
 | `Limits` | `KillSwitch`, `DailyCaps` (site day), `QuotaMeter` (Pacific day). |
-| `Jobs` | `Job`, `JobState`, repositories (`WpdbJobRepository`, `MemoryJobRepository`), `SchemaInstaller`, `Pipeline` (one unit of work), `Runner` (ticks and locks), `JobService` (create, supply, confirm, cancel, retry, estimate), `Housekeeping` (retention), `Scheduler`, `SiteLock`. |
+| `Jobs` | `Job`, `JobState`, repositories (`WpdbJobRepository`, `MemoryJobRepository`), `SchemaInstaller`, `Pipeline` (one unit of work), `Runner` (ticks and locks), `JobService` (create, supply, confirm, cancel, retry, estimate), `Housekeeping` (retention), `Scheduler`, `SiteLock` (owner-token locks over `LockStore`: `WpdbLockStore` in WordPress, `OptionLockStore` without a database handle). |
 | `Integrations` | `GenQueue`, `SpendMeter`: the companions' published hooks, used only when present. |
 | `Admin`, `Rest`, `Cli` | Screens and handlers, REST routes, WP-CLI commands. |
 | `Plugin`, `Uninstaller`, `functions.php` | Wiring, uninstall, global wrappers. |
