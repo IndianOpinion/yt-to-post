@@ -119,8 +119,21 @@ final class Plugin
         Scheduler::ensureHousekeeping();
     }
 
-    public static function deactivate(): void
+    /**
+     * Clears the plugin's cron events. A network deactivation runs on the
+     * main site only, and WordPress keeps rescheduling a recurring event
+     * with no callback, so every site is visited.
+     */
+    public static function deactivate(bool $networkWide = false): void
     {
+        if (is_multisite() && $networkWide) {
+            foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $siteId) {
+                switch_to_blog((int) $siteId);
+                Scheduler::clear();
+                restore_current_blog();
+            }
+            return;
+        }
         Scheduler::clear();
     }
 
