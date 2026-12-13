@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace IndianOpinion\YtToPost;
 
+use IndianOpinion\YtToPost\Http\UrlGuard;
+
 /**
  * Settings: defaults, ranges, constants that win over options, and a fresh
  * read that bypasses the object cache for the switch and the caps.
@@ -233,10 +235,12 @@ final class Settings
         }
         if (array_key_exists('model_base_url', $input)) {
             $v = is_string($input['model_base_url']) ? trim($input['model_base_url']) : '';
-            if ($v === '' || preg_match('#^https://[^\s/]+(/\S*)?$#', $v) === 1) {
-                $values['model_base_url'] = $v;
-            } else {
+            if ($v !== '' && preg_match('#^https://[^\s/]+(/\S*)?$#', $v) !== 1) {
                 $errors[] = 'model_base_url must be an https URL.';
+            } elseif ($v !== '' && ($why = UrlGuard::problem($v)) !== null) {
+                $errors[] = sprintf('model_base_url refused: %s. A self-hosted model on such an address needs %s in wp-config.php.', $why, UrlGuard::ALLOW_LOCAL_CONSTANT);
+            } else {
+                $values['model_base_url'] = $v;
             }
         }
         foreach (['model_ids', 'default_tags', 'client_id'] as $k) {

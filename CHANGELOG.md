@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- The model base URL is refused, when saved and again before each model call, if its host is or resolves to a loopback, private, link-local or reserved address (including `localhost` and IPv4-mapped IPv6). The request carries the API key, so a settings user could otherwise make the server call its own network. A self-hosted model on such an address needs `YT_TO_POST_MODEL_ALLOW_LOCAL` set to true in `wp-config.php`; there is no settings field for it.
+
 ### Fixed
 
 - When llm-json-php is not loaded (for example a Composer install where the site does not load the library) and no caller is supplied by filter, jobs now fail with a message that names the missing library instead of "No model is configured", and an admin notice says the same.
