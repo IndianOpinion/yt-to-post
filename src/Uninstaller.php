@@ -65,7 +65,8 @@ final class Uninstaller
         if ($wpdb instanceof \wpdb) {
             $like = $wpdb->esc_like('_transient_yt_to_post_') . '%';
             $likeTimeout = $wpdb->esc_like('_transient_timeout_yt_to_post_') . '%';
-            $sql = $wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $like, $likeTimeout);
+            $likeVideoLock = $wpdb->esc_like(SiteLock::VIDEO_PREFIX) . '%';
+            $sql = $wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s", $like, $likeTimeout, $likeVideoLock);
             if (is_string($sql)) {
                 $wpdb->query($sql);
             }
