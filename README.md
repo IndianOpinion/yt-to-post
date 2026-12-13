@@ -85,7 +85,7 @@ Every setting is on **Settings > YouTube to draft**, validated on save. Constant
 | `api_key` | none | Metadata only (`videos.list`), never captions. `YT_TO_POST_API_KEY`. |
 | `model_kind` | `openrouter` | `openrouter`, `openai` or `generic` (OpenAI-compatible). |
 | `model_ids` | none | Comma-separated chain, tried in order. Nothing runs until set. |
-| `model_base_url` | none | https, for `generic` or a custom endpoint. |
+| `model_base_url` | none | https, for `generic` or a custom endpoint. A host that is or resolves to a loopback, private, link-local or reserved address is refused; for a self-hosted model on such an address, the server operator sets `define('YT_TO_POST_MODEL_ALLOW_LOCAL', true);`. |
 | `llm_api_key` | none | `YT_TO_POST_LLM_API_KEY`. |
 | `model_token_cap`, `model_temperature` | 4096, 0.3 | |
 | `default_status` | `draft` | `draft` or `pending` only. |

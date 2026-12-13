@@ -20,6 +20,7 @@ use IndianOpinion\YtToPost\Exception\AccountHoldException;
 use IndianOpinion\YtToPost\Exception\ConfigurationException;
 use IndianOpinion\YtToPost\Exception\ModelCallException;
 use IndianOpinion\YtToPost\Exception\ModelOutputException;
+use IndianOpinion\YtToPost\Http\UrlGuard;
 
 /**
  * The default caller: indianopinion/llm-json-php with the WordPress
@@ -97,6 +98,9 @@ final class LlmJsonCaller implements ModelCaller
     {
         $routes = [];
         foreach ($this->routes as $r) {
+            if ($r['base_url'] !== '' && ($why = UrlGuard::problem($r['base_url'])) !== null) {
+                throw new ConfigurationException(sprintf('Model base URL refused: %s.', $why));
+            }
             $provider = match ($r['kind']) {
                 'openrouter' => Provider::openRouter($this->apiKey, function_exists('home_url') ? home_url('/') : null, 'yt-to-post'),
                 'openai' => Provider::openAi($this->apiKey),
